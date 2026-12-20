@@ -1,0 +1,33 @@
+# Python / Backend
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Local runtime storage (videos & SQLite DB)
+storage/originals/*
+storage/segments/*
+storage/clips/*
+storage/*.db
+storage/*.db-journal
+storage/*.db-wal
+storage/*.db-shm
+!storage/originals/.gitkeep
+!storage/segments/.gitkeep
+!storage/clips/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
