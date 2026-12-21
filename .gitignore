@@ -25,6 +25,14 @@ storage/*.db-shm
 !storage/segments/.gitkeep
 !storage/clips/.gitkeep
 
+# Secrets / Environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+
 # IDE / OS
 .vscode/
 .idea/
