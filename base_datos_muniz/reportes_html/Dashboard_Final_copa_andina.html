@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard · Final copa andina</title>
+<style>
+  :root {
+    --bg:#0f172a; --card:#111827; --card2:#1e293b; --border:#334155;
+    --text:#f1f5f9; --muted:#94a3b8; --primary:#10b981; --primary-ink:#052e16;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --save:#38bdf8;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); font-size:14px; line-height:1.45; }
+  .wrap { max-width:1200px; margin:0 auto; padding:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  select, button, input { font:inherit; font-size:12px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:var(--text); padding:7px 11px; }
+  button { cursor:pointer; font-weight:600; }
+  button.primary { background:var(--primary); color:var(--primary-ink); border-color:var(--primary); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:12px; }
+  .kpi { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .kpi small { color:var(--muted); display:block; font-size:11px; }
+  .kpi strong { font-size:22px; font-variant-numeric:tabular-nums; }
+  .grid2 { display:grid; grid-template-columns:1.15fr 0.85fr; gap:16px; }
+  .players { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px; }
+  .pcard { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:13px; break-inside:avoid; page-break-inside:avoid; }
+  .goal { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; border-top:6px solid var(--text); border-left:6px solid var(--text); border-right:6px solid var(--text); border-bottom:2px dashed var(--border); border-radius:6px; padding:8px; background:var(--bg); }
+  .zcell { border:1px solid var(--border); border-radius:10px; padding:10px 8px; text-align:left; background:var(--card); }
+  .zcell strong { font-size:19px; display:block; margin:2px 0; }
+  .mgoal { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; border-top:4px solid var(--text); border-left:4px solid var(--text); border-right:4px solid var(--text); border-bottom:1px dashed var(--border); border-radius:4px; padding:4px; background:var(--bg); margin:8px 0; }
+  .mz { border:1px solid var(--border); border-radius:5px; padding:5px 2px; text-align:center; font-size:11px; font-variant-numeric:tabular-nums; }
+  .stats4 { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; text-align:center; font-size:11px; margin:8px 0; }
+  .stats4 div { background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:4px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { border-bottom:1px solid var(--border); padding:7px 6px; text-align:left; }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .scroll { overflow-x:auto; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:var(--card2); border:1px solid var(--border); }
+  .bar { height:9px; border-radius:999px; background:var(--bg); border:1px solid var(--border); overflow:hidden; margin:4px 0; }
+  .bar > span { display:block; height:100%; }
+  h1 { margin:0; font-size:22px; }
+  h2 { margin:0 0 8px; font-size:16px; }
+  .muted { color:var(--muted); font-size:12px; }
+  @media (max-width:850px) { .grid2 { grid-template-columns:1fr; } }
+  @media print {
+    @page { size:A4 portrait; margin:11mm; }
+    :root { --bg:#ffffff; --card:#ffffff; --card2:#f1f5f9; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --save:#0369a1; }
+    body { font-size:11px; }
+    .no-print { display:none !important; }
+    .card, .pcard { break-inside:avoid; page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <div>
+        <span class="badge">Handball Tactical Analytics · Exportable Offline</span>
+        <h1 style="margin-top:6px;">Final copa andina</h1>
+        <div class="muted">Generado el 23/12/2026 18:23 · Base de datos local de Muñiz</div>
+      </div>
+      <div class="controls no-print">
+        <select id="sel-team" aria-label="Equipo"></select>
+        <select id="sel-ver" aria-label="Verificación">
+          <option value="ver">Solo verificados</option>
+          <option value="all">Todos los lanzamientos</option>
+        </select>
+        <select id="sel-seg" aria-label="Tiempo">
+          <option value="all">Partido completo</option>
+          <option value="1">1.er Tiempo</option>
+          <option value="2">2.do Tiempo</option>
+        </select>
+        <button class="primary" onclick="window.print()">Descargar / Imprimir PDF</button>
+      </div>
+    </div>
+    <div id="kpis" class="kpis"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2 id="hm-title">Mapa del Arco 3×3</h2>
+      <div class="muted" style="margin-bottom:10px;">Vista frontal del lanzador hacia el arco rival · G = Gol · A = Atajada · P = Palo</div>
+      <div id="goal-grid" class="goal"></div>
+      <div id="unassigned" class="muted" style="margin-top:8px;"></div>
+    </div>
+    <div class="card">
+      <h2>Altura y Sector del Arco</h2>
+      <div id="zones-bars"></div>
+      <h2 style="margin-top:16px;">Origen del Lanzamiento</h2>
+      <div id="origin-bars"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="players-title">Jugadores — Tarjetas Individuales 3×3 (G/L por cuadrante)</h2>
+    <div id="player-cards" class="players"></div>
+  </div>
+
+  <div class="card">
+    <h2>Tabla Comparativa</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Jugador</th><th class="num">Lanz.</th><th class="num">G</th><th class="num">A</th><th class="num">P</th><th class="num">Af/Bq</th><th class="num">% Gol</th><th class="num">% A pta.</th><th>Goles por zona</th></tr></thead>
+        <tbody id="ptable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Registro de Lanzamientos (<span id="log-n">0</span>)</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Min</th><th>Jugador</th><th>Origen</th><th>Jugada</th><th>Zona</th><th>Resultado</th><th>Verif.</th><th>Nota</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+const SHOTS = [{"id": 1, "team": "San marcos", "seg": 1, "mmss": "03:50", "p": null, "name": "Sin dorsal asignado", "out": "afuera", "z": 1, "v": true, "orig": "9m_der", "play": "lanzamiento_exterior_9m", "note": "Primer ataque de San Marcos por derecha; bloqueo defensivo y rebote que termina en salida de arco."}, {"id": 2, "team": "Muñiz", "seg": 1, "mmss": "04:24", "p": 26, "name": "Santiago Méndez", "out": "gol", "z": 2, "v": false, "orig": "extremo_der", "play": "extremo_der", "note": "Apertura hacia el extremo derecho (Santiago Méndez #26), define por arriba ante la salida del arquero (1-0)."}, {"id": 3, "team": "San marcos", "seg": 1, "mmss": "05:42", "p": 20, "name": "", "out": "palo", "z": null, "v": true, "orig": "9m_centro", "play": "lanzamiento_exterior_9m", "note": "Remate de San Marcos que se estrella en el palo; validar dorsal y cuadrante exacto."}, {"id": 4, "team": "Muñiz", "seg": 1, "mmss": "06:22", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 7, "v": true, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Lanzamiento potente desde el lateral izquierdo de Dante Ferro (#15) para el 2-0; cámara abierta dificulta precisar cuadrante."}, {"id": 5, "team": "San marcos", "seg": 1, "mmss": "06:52", "p": 31, "name": "Alexander Ormabuena", "out": "atajada", "z": null, "v": true, "orig": "9m_der", "play": "lanzamiento_exterior_9m", "note": "Buena intervención del arquero Bernardo González (#38) ante el remate de San Marcos; confirmar cuadrante y origen."}, {"id": 8, "team": "Muñiz", "seg": 1, "mmss": "08:07", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 4, "v": true, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Segundo gol de Dante Ferro (#15) para el 3-0; validar cuadrante del arco."}, {"id": 10, "team": "San marcos", "seg": 1, "mmss": "10:09", "p": 31, "name": "Alexander Ormabuena", "out": "gol", "z": 9, "v": true, "orig": "6m_centro", "play": "penetracion_1v1", "note": "Penetración de Alexander Ormabuena (#31) para descontar (3-1); confirmar cuadrante exacto."}, {"id": 11, "team": "Muñiz", "seg": 1, "mmss": "10:33", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 9, "v": true, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Lanzamiento exterior potente de Dante Ferro (#15) desde 9 metros por izquierda (4-1); confirmar cuadrante."}, {"id": 12, "team": "San marcos", "seg": 1, "mmss": "11:13", "p": null, "name": "Sin dorsal asignado", "out": "palo", "z": null, "v": true, "orig": "extremo_izq", "play": "extremo_izq", "note": "Apertura por izquierda de San Marcos, el primer remate da en el palo y en el rebote ataja el arquero Bernardo González (#38)."}, {"id": 13, "team": "Muñiz", "seg": 1, "mmss": "11:48", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 6, "v": true, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Cuarto gol de Dante Ferro (#15) para el 5-1; validar cuadrante."}, {"id": 14, "team": "San marcos", "seg": 1, "mmss": "12:13", "p": null, "name": "Sin dorsal asignado", "out": "atajada", "z": null, "v": true, "orig": "extremo_izq", "play": "extremo_izq", "note": "Cambio de frente hacia la izquierda y remate desviado por el arquero de Muñiz; confirmar cuadrante y dorsal."}, {"id": 16, "team": "San marcos", "seg": 1, "mmss": "13:21", "p": 25, "name": "Aburto", "out": "palo", "z": null, "v": true, "orig": "9m_centro", "play": "lanzamiento_exterior_9m", "note": "Lanzamiento de Aburto (#25) que se va desviado; validar si hubo roce o fue afuera directa."}, {"id": 19, "team": "Muñiz", "seg": 1, "mmss": "14:19", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 9, "v": true, "orig": "6m_centro", "play": "contraataque_directo", "note": "Quinto gol de Dante Ferro (#15) definiendo en contraataque (6-1); confirmar cuadrante."}, {"id": 20, "team": "San marcos", "seg": 1, "mmss": "15:04", "p": null, "name": "Sin dorsal asignado", "out": "falta", "z": null, "v": true, "orig": "6m_centro", "play": "contraataque_directo", "note": "Contraataque de San Marcos que termina entre el arquero y el palo con sanción de 7 metros a favor."}, {"id": 21, "team": "San marcos", "seg": 1, "mmss": "15:29", "p": 31, "name": "Alexander Ormabuena", "out": "gol", "z": 6, "v": true, "orig": "7m", "play": "7_metros", "note": "Lanzamiento de 7 metros convertido por Alexander Ormabuena (#31) para el 6-2; confirmar cuadrante."}, {"id": 23, "team": "San marcos", "seg": 1, "mmss": "18:00", "p": 31, "name": "Alexander Ormabuena", "out": "falta", "z": null, "v": true, "orig": "6m_der", "play": "penetracion_1v1", "note": "Remate de Ormabuena (#31) por derecha con rebote del arquero y sanción de nuevo 7 metros para San Marcos."}, {"id": 24, "team": "San marcos", "seg": 1, "mmss": "18:17", "p": 31, "name": "Alexander Ormabuena", "out": "gol", "z": 8, "v": true, "orig": "7m", "play": "7_metros", "note": "Tercer gol personal de Alexander Ormabuena (#31), segundo desde los 7 metros; validar cuadrante."}, {"id": 25, "team": "Muñiz", "seg": 1, "mmss": "19:17", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 6, "v": true, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Sexto gol de Dante Ferro (#15) con potencia exterior; confirmar cuadrante."}, {"id": 26, "team": "San marcos", "seg": 1, "mmss": "19:54", "p": 9, "name": "Manríquez", "out": "gol", "z": 9, "v": true, "orig": "6m_centro", "play": "pivote", "note": "Pase filtrado de Aburto (#25) al medio para la definición del #9 (Manríquez); validar cuadrante."}, {"id": 27, "team": "Muñiz", "seg": 1, "mmss": "20:28", "p": 26, "name": "Santiago Méndez", "out": "gol", "z": 8, "v": true, "orig": "extremo_der", "play": "extremo_der", "note": "Apertura por derecha y definición de Santiago Méndez (#26) que se le escapa al arquero; confirmar cuadrante."}, {"id": 28, "team": "San marcos", "seg": 1, "mmss": "21:25", "p": 31, "name": "Alexander Ormabuena", "out": "atajada", "z": null, "v": true, "orig": "7m", "play": "7_metros", "note": "Cambio de arquero en Muñiz: ingresa Alejo Gomar (#18) y ataja el 7 metros de Alexander Ormabuena (#31); confirmar cuadrante."}, {"id": 29, "team": "Muñiz", "seg": 1, "mmss": "22:17", "p": 15, "name": "Dante Ferro", "out": "gol", "z": 8, "v": true, "orig": "6m_centro", "play": "penetracion_1v1", "note": "Media vuelta, finta y derechazo de Dante Ferro (#15) para su séptimo tanto; validar cuadrante."}, {"id": 31, "team": "Muñiz", "seg": 1, "mmss": "23:21", "p": 15, "name": "Dante Ferro", "out": "atajada", "z": null, "v": true, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Atajada de Javier Abraham (#16) ante remate de Ferro (#15), pero las árbitras sancionan 7 metros previo para Muñiz."}, {"id": 32, "team": "Muñiz", "seg": 1, "mmss": "23:39", "p": 13, "name": "Felipe Ferrari", "out": "gol", "z": 7, "v": true, "orig": "7m", "play": "7_metros", "note": "Lanzamiento de 7 metros convertido por Felipe Ferrari (#13) tras amague; confirmar cuadrante."}, {"id": 33, "team": "San marcos", "seg": 1, "mmss": "24:32", "p": 25, "name": "Aburto", "out": "gol", "z": 1, "v": true, "orig": "6m_der", "play": "penetracion_1v1", "note": "Definición con poco ángulo de Aburto (#25) con potente derechazo; confirmar cuadrante."}, {"id": 36, "team": "San marcos", "seg": 1, "mmss": "25:43", "p": 31, "name": "Alexander Ormabuena", "out": "atajada", "z": null, "v": true, "orig": "7m", "play": "7_metros", "note": "Segunda atajada consecutiva de 7 metros de Alejo Gomar (#18) ante Alexander Ormabuena (#31); confirmar cuadrante."}, {"id": 37, "team": "Muñiz", "seg": 1, "mmss": "26:20", "p": 19, "name": "Juan Ivarola / Rivarola", "out": "gol", "z": 5, "v": true, "orig": "6m_centro", "play": "penetracion_1v1", "note": "Gol de Juan Ivarola / Rivarola (#19) en inferioridad numérica de Muñiz; confirmar cuadrante."}, {"id": 38, "team": "San marcos", "seg": 1, "mmss": "26:40", "p": null, "name": "Sin dorsal asignado", "out": "atajada", "z": null, "v": true, "orig": "extremo_der", "play": "extremo_der", "note": "Apertura por derecha y lanzamiento cruzado tapado por el arquero de Muñiz; validar dorsal y cuadrante."}, {"id": 39, "team": "San marcos", "seg": 1, "mmss": "27:15", "p": 12, "name": "Benjamín Fernández", "out": "gol", "z": 4, "v": true, "orig": "9m_centro", "play": "lanzamiento_exterior_9m", "note": "Derechazo potente desde el exterior de Benjamín Fernández (#12) para descontar; confirmar cuadrante."}, {"id": 40, "team": "San marcos", "seg": 1, "mmss": "28:20", "p": 31, "name": "Alexander Ormabuena", "out": "atajada", "z": null, "v": true, "orig": "9m_der", "play": "lanzamiento_exterior_9m", "note": "Remate de Ormabuena (#31) controlado por el arquero de Muñiz; confirmar cuadrante."}, {"id": 41, "team": "San marcos", "seg": 1, "mmss": "28:41", "p": 9, "name": "Manríquez", "out": "atajada", "z": null, "v": true, "orig": "extremo_izq", "play": "extremo_izq", "note": "Apertura por izquierda para Manríquez (#9), nueva atajada de Bernardo González (#38); confirmar cuadrante."}, {"id": 42, "team": "San marcos", "seg": 1, "mmss": "30:58", "p": 25, "name": "Aburto", "out": "atajada", "z": null, "v": false, "orig": "9m_centro", "play": "lanzamiento_exterior_9m", "note": "Lanzamiento de Aburto (#25) contenido nuevamente por el arquero de Muñiz; validar cuadrante."}, {"id": 43, "team": "Muñiz", "seg": 1, "mmss": "31:53", "p": 15, "name": "Dante Ferro", "out": "gol", "z": null, "v": false, "orig": "9m_izq", "play": "lanzamiento_exterior_9m", "note": "Nuevo gol de Dante Ferro (#15) en el tramo final de la primera mitad; confirmar cuadrante."}, {"id": 44, "team": "San marcos", "seg": 1, "mmss": "32:40", "p": 25, "name": "Aburto", "out": "atajada", "z": null, "v": false, "orig": "9m_centro", "play": "lanzamiento_exterior_9m", "note": "Atajada del arquero de Muñiz ante Aburto (#25) que inicia pase largo de contraataque."}, {"id": 45, "team": "Muñiz", "seg": 1, "mmss": "32:46", "p": 26, "name": "Santiago Méndez", "out": "atajada", "z": null, "v": false, "orig": "6m_der", "play": "contraataque_directo", "note": "Contraataque largo hacia Santiago Méndez (#26), buena respuesta de Javier Abraham (#16) en el arco de San Marcos."}, {"id": 47, "team": "San marcos", "seg": 1, "mmss": "33:33", "p": 31, "name": "Alexander Ormabuena", "out": "atajada", "z": null, "v": false, "orig": "7m", "play": "7_metros", "note": "Tercera atajada de 7 metros de Alejo Gomar (#18) ante Alexander Ormabuena (#31); el rebote le queda a San Marcos."}, {"id": 48, "team": "San marcos", "seg": 1, "mmss": "33:42", "p": 18, "name": "Toro", "out": "gol", "z": null, "v": false, "orig": "extremo_izq", "play": "extremo_izq", "note": "Tras el rebote del penal, San Marcos abre hacia la izquierda y convierte el #18 (Toro) sobre el cierre del primer tiempo; confirmar cuadrante."}];
+const ZLABELS = {"1": "Arriba-Izq", "2": "Arriba-Centro", "3": "Arriba-Der", "4": "Medio-Izq", "5": "Medio-Centro", "6": "Medio-Der", "7": "Abajo-Izq", "8": "Abajo-Centro", "9": "Abajo-Der"};
+const OLABELS = {"6m_centro": "6m Centro", "6m_izq": "6m Izquierda", "6m_der": "6m Derecha", "9m_centro": "9m Centro", "9m_izq": "9m Izquierda", "9m_der": "9m Derecha", "extremo_izq": "Extremo Izq.", "extremo_der": "Extremo Der.", "7m": "7 metros", "campo_propio": "Campo propio"};
+const PLABELS = {"extremo_der": "Extremo Der.", "extremo_izq": "Extremo Izq.", "lanzamiento_exterior_9m": "Lanzamiento 9m", "penetracion_1v1": "Penetración 1v1", "contraataque_directo": "Contraataque directo", "contraataque_segunda_oleada": "2.ª oleada", "7_metros": "7 metros", "arco_vacio": "Arco vacío", "pivote": "Pivote", "cruce": "Cruce", "otro": "Otro / Rebote"};
+const OUTLABELS = {"gol": "Gol", "atajada": "Atajada", "palo": "Palo", "afuera": "Afuera", "falta": "Bloq./Falta"};
+const teams = Array.from(new Set(SHOTS.map(s => s.team)));
+const selTeam = document.getElementById('sel-team');
+teams.forEach(t => {
+  const o = document.createElement('option');
+  o.value = t; o.textContent = t;
+  if (t.toLowerCase() === 'muñiz') o.selected = true;
+  selTeam.appendChild(o);
+});
+const pct = (n,d) => d>0 ? Math.round(n/d*1000)/10 : 0;
+const fmt = v => v.toFixed(1).replace('.',',') + '%';
+const col = (p,has) => !has ? 'var(--muted)' : p>=60 ? 'var(--ok)' : p>=35 ? 'var(--warn)' : 'var(--bad)';
+const bg = (p,has) => !has ? 'transparent' : p>=60 ? 'rgba(34,197,94,.18)' : p>=35 ? 'rgba(245,158,11,.18)' : 'rgba(239,68,68,.16)';
+
+function render() {
+  const team = selTeam.value;
+  const verOnly = document.getElementById('sel-ver').value === 'ver';
+  const seg = document.getElementById('sel-seg').value;
+  const list = SHOTS.filter(s => s.team===team && (!verOnly || s.v) && (seg==='all' || String(s.seg)===seg));
+  const total = list.length, g = list.filter(x=>x.out==='gol').length, a = list.filter(x=>x.out==='atajada').length, p = list.filter(x=>x.out==='palo').length, oth = total-g-a-p;
+  document.getElementById('hm-title').textContent = 'Mapa del Arco 3×3 — ' + team + ' en ataque';
+  document.getElementById('players-title').textContent = 'Jugadores de ' + team + ' — Tarjetas Individuales 3×3 (G/L por cuadrante)';
+  document.getElementById('kpis').innerHTML = [
+    ['Lanzamientos', total, 'var(--text)'], ['Goles', g, 'var(--ok)'], ['Atajadas', a, 'var(--save)'],
+    ['Palos', p, 'var(--warn)'], ['Afuera/Bloq.', oth, 'var(--bad)'],
+    ['% Efectividad', fmt(pct(g,total)), col(pct(g,total), total>0)],
+    ['% A puerta', fmt(pct(g,g+a)), col(pct(g,g+a), (g+a)>0)]
+  ].map(([l,v,c]) => `<div class="kpi"><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('');
+
+  const zmap = {}; for (let i=1;i<=9;i++) zmap[i]={s:0,g:0,a:0,p:0}; let noz=0;
+  list.forEach(s => { if(s.z>=1 && s.z<=9){ zmap[s.z].s++; if(s.out==='gol') zmap[s.z].g++; else if(s.out==='atajada') zmap[s.z].a++; else if(s.out==='palo') zmap[s.z].p++; } else noz++; });
+  document.getElementById('goal-grid').innerHTML = [1,2,3,4,5,6,7,8,9].map(i => {
+    const c = zmap[i], gp = pct(c.g,c.s);
+    return `<div class="zcell" style="background:${bg(gp,c.s>0)}"><div class="muted">Z${i} · ${ZLABELS[i]}</div><strong style="color:${col(gp,c.s>0)}">${c.s?fmt(gp):'—'}</strong><div>${c.g}G · ${c.a}A · ${c.p}P (${c.s})</div></div>`;
+  }).join('');
+  document.getElementById('unassigned').textContent = noz ? `Sin cuadrante asignado: ${noz} lanzamiento(s).` : 'Todos los lanzamientos filtrados tienen cuadrante.';
+
+  const barBlock = (label, g_, s_) => {
+    const pp = pct(g_, s_);
+    return `<div style="margin-bottom:8px;"><div class="row" style="font-size:12px;"><span>${label}</span><strong style="color:${col(pp,s_>0)}">${g_}/${s_} (${fmt(pp)})</strong></div><div class="bar"><span style="width:${pp}%;background:${col(pp,s_>0)}"></span></div></div>`;
+  };
+  document.getElementById('zones-bars').innerHTML = [
+    ['Arriba (Z1–Z3)',[1,2,3]], ['Medio (Z4–Z6)',[4,5,6]], ['Abajo (Z7–Z9)',[7,8,9]]
+  ].map(([lbl,zs]) => {
+    const sub = list.filter(x=>zs.includes(x.z));
+    return barBlock(lbl, sub.filter(x=>x.out==='gol').length, sub.length);
+  }).join('');
+  const omap = new Map();
+  list.forEach(s => { if(!omap.has(s.orig)) omap.set(s.orig,{s:0,g:0}); const o=omap.get(s.orig); o.s++; if(s.out==='gol') o.g++; });
+  document.getElementById('origin-bars').innerHTML = Array.from(omap.entries()).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>barBlock(OLABELS[k]||k, v.g, v.s)).join('');
+
+  const pmap = new Map();
+  list.forEach(s => {
+    const k = s.p===null ? 'S/N' : String(s.p);
+    if(!pmap.has(k)) pmap.set(k,{k,num:s.p===null?999:s.p,name:s.name||'',s:0,g:0,a:0,p:0,o:0,z:Array.from({length:10},()=>({s:0,g:0}))});
+    const st = pmap.get(k); st.s++; if(s.out==='gol') st.g++; else if(s.out==='atajada') st.a++; else if(s.out==='palo') st.p++; else st.o++;
+    if(s.z>=1 && s.z<=9){ st.z[s.z].s++; if(s.out==='gol') st.z[s.z].g++; }
+  });
+  const players = Array.from(pmap.values()).sort((a,b)=>b.s-a.s||b.g-a.g||a.num-b.num);
+  document.getElementById('player-cards').innerHTML = players.map(pl => {
+    const pp = pct(pl.g,pl.s);
+    const gz = [1,2,3,4,5,6,7,8,9].filter(i=>pl.z[i].g>0).map(i=>`Z${i}:${pl.z[i].g}`).join(', ') || '—';
+    return `<div class="pcard">
+      <div class="row"><div><span class="badge">${pl.k==='S/N'?'S/N':'#'+pl.k}</span> <strong>${pl.name||''}</strong></div><strong style="font-size:18px;color:${col(pp,pl.s>0)}">${fmt(pp)}</strong></div>
+      <div class="stats4"><div><b style="color:var(--ok)">${pl.g}</b><br/>G</div><div><b style="color:var(--save)">${pl.a}</b><br/>A</div><div><b style="color:var(--warn)">${pl.p}</b><br/>P</div><div><b style="color:var(--bad)">${pl.o}</b><br/>Af/Bq</div></div>
+      <div class="mgoal">${[1,2,3,4,5,6,7,8,9].map(i=>{const c=pl.z[i];const zp=pct(c.g,c.s);return `<div class="mz" style="background:${bg(zp,c.s>0)};color:${col(zp,c.s>0)}">${c.s?`${c.g}/${c.s}<div class="muted" style="font-size:10px">Z${i}</div>`:'·'}</div>`;}).join('')}</div>
+      <div class="muted">Convirtió en: <strong style="color:var(--text)">${gz}</strong></div>
+    </div>`;
+  }).join('');
+  document.getElementById('ptable').innerHTML = players.map(pl => {
+    const pp = pct(pl.g,pl.s), ot = pl.g+pl.a;
+    const gz = [1,2,3,4,5,6,7,8,9].filter(i=>pl.z[i].g>0).map(i=>`Z${i}:${pl.z[i].g}`).join(', ') || '—';
+    return `<tr><td><strong>${pl.k==='S/N'?'S/N':'#'+pl.k}</strong> ${pl.name}</td><td class="num">${pl.s}</td><td class="num">${pl.g}</td><td class="num">${pl.a}</td><td class="num">${pl.p}</td><td class="num">${pl.o}</td><td class="num" style="color:${col(pp,pl.s>0)}"><strong>${fmt(pp)}</strong></td><td class="num">${ot?fmt(pct(pl.g,ot)):'—'}</td><td>${gz}</td></tr>`;
+  }).join('');
+  document.getElementById('log-n').textContent = list.length;
+  document.getElementById('log').innerHTML = list.map(e => `<tr><td style="white-space:nowrap">${e.seg}T ${e.mmss}</td><td style="white-space:nowrap">${e.p===null?'S/N':'#'+e.p} ${e.name}</td><td>${OLABELS[e.orig]||e.orig}</td><td>${PLABELS[e.play]||e.play}</td><td>${e.z?'Z'+e.z:'—'}</td><td>${OUTLABELS[e.out]||e.out}</td><td>${e.v?'Sí':'No'}</td><td class="muted">${e.note}</td></tr>`).join('');
+}
+['sel-team','sel-ver','sel-seg'].forEach(id => document.getElementById(id).addEventListener('change', render));
+render();
+</script>
+</body>
+</html>

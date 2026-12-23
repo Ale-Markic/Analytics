@@ -17,5 +17,26 @@
     "22": "Mikel Tursun",
     "30": "Gavilán",
     "77": "Santiago Pereira"
+  },
+  "San marcos": {
+    "9": "Manríquez",
+    "12": "Benjamín Fernández",
+    "16": "Javier Abraham",
+    "18": "Toro",
+    "25": "Aburto",
+    "31": "Alexander Ormabuena"
+  },
+  "por_partido": {
+    "Final copa andina": {
+      "Muñiz": {
+        "10": "Caliri",
+        "13": "Felipe Ferrari",
+        "15": "Dante Ferro",
+        "18": "Alejo Gomar",
+        "19": "Juan Ivarola / Rivarola",
+        "26": "Santiago Méndez",
+        "38": "Bernardo González"
+      }
+    }
   }
 }

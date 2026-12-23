@@ -22,7 +22,9 @@ La app levanta:
 
 ## Base de datos y reportes compartibles (`base_datos_muniz/`)
 Los análisis verificados se exportan a [`base_datos_muniz/`](base_datos_muniz/) para poder verlos y compartirlos sin instalar nada ni subir videos:
-- **Dashboard offline (PC o celular + exportar PDF):** `base_datos_muniz/reportes_html/Dashboard_Muñiz_vs_Grilli.html`
+- **Dashboards offline (PC o celular + exportar PDF):**
+  - `base_datos_muniz/reportes_html/Dashboard_Muñiz_vs_Grilli.html`
+  - `base_datos_muniz/reportes_html/Dashboard_Final_copa_andina.html`
 - **Excel multi-hoja (7 pestañas):** `base_datos_muniz/Base_Datos_Muniz.xlsx`
 - **CSV / JSON portables:** `base_datos_muniz/csv/` y `base_datos_muniz/base_datos_muniz.json`
 - **Actualizar tras un nuevo partido:** ejecutar `Exportar_Base_Datos.bat` (o `python exportar_base_datos.py`).

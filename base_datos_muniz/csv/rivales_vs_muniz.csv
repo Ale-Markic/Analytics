@@ -1,4 +1,11 @@
 ﻿Partido;Equipo;Dorsal;Nombre;Lanz.;Verif.;Goles;Ataj.;Palos;Afuera;Bloq/Falta;% Gol;% A puerta;Zona + tirada;Goles por zona;Z1;Z2;Z3;Z4;Z5;Z6;Z7;Z8;Z9;Sin zona
+Final copa andina;San marcos;31;Alexander Ormabuena;9;8;3;5;0;0;1;33.3;37.5;Z6 (1);Z6:1, Z8:1, Z9:1;;;;;;1/1;;1/1;1/1;6
+Final copa andina;San marcos;S/N;Sin dorsal asignado;5;5;0;2;1;1;1;0.0;0.0;Z1 (1);—;0/1;;;;;;;;;4
+Final copa andina;San marcos;25;Aburto;4;2;1;2;1;0;0;25.0;33.3;Z1 (1);Z1:1;1/1;;;;;;;;;3
+Final copa andina;San marcos;9;Manríquez;2;2;1;1;0;0;0;50.0;50.0;Z9 (1);Z9:1;;;;;;;;;1/1;1
+Final copa andina;San marcos;12;Benjamín Fernández;1;1;1;0;0;0;0;100.0;100.0;Z4 (1);Z4:1;;;;1/1;;;;;;0
+Final copa andina;San marcos;18;Toro;1;0;1;0;0;0;0;100.0;100.0;—;—;;;;;;;;;;1
+Final copa andina;San marcos;20;;1;1;0;0;1;0;0;0.0;0.0;—;—;;;;;;;;;;1
 Muñiz vs Grilli;Grilli;6;Strólogo / Strollogo;9;8;8;1;0;0;0;88.9;88.9;Z2 (2);Z2:2, Z6:1, Z7:2, Z8:1, Z9:2;;2/2;;;;1/1;2/2;1/2;2/2;0
 Muñiz vs Grilli;Grilli;17;Germán Magrone;8;8;8;0;0;0;0;100.0;100.0;Z6 (4);Z4:1, Z6:4, Z8:1, Z9:2;;;;1/1;;4/4;;1/1;2/2;0
 Muñiz vs Grilli;Grilli;3;;5;5;3;2;0;0;0;60.0;60.0;Z2 (2);Z2:1, Z8:1, Z9:1;;1/2;;;;;;1/2;1/1;0

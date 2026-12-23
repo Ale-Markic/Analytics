@@ -90,7 +90,7 @@ OUT_LABELS = {
     "falta": "Bloq./Falta",
 }
 
-DEFAULT_PLAYER_NAMES: dict[str, dict[str, str]] = {
+DEFAULT_PLAYER_NAMES: dict[str, Any] = {
     "Muñiz": {
         "5": "Felipe Pérez",
         "9": "Ramiro Méndez",
@@ -109,6 +109,27 @@ DEFAULT_PLAYER_NAMES: dict[str, dict[str, str]] = {
         "22": "Mikel Tursun",
         "30": "Gavilán",
         "77": "Santiago Pereira",
+    },
+    "San marcos": {
+        "9": "Manríquez",
+        "12": "Benjamín Fernández",
+        "16": "Javier Abraham",
+        "18": "Toro",
+        "25": "Aburto",
+        "31": "Alexander Ormabuena",
+    },
+    "por_partido": {
+        "Final copa andina": {
+            "Muñiz": {
+                "10": "Caliri",
+                "13": "Felipe Ferrari",
+                "15": "Dante Ferro",
+                "18": "Alejo Gomar",
+                "19": "Juan Ivarola / Rivarola",
+                "26": "Santiago Méndez",
+                "38": "Bernardo González",
+            }
+        }
     },
 }
 
@@ -129,7 +150,7 @@ def safe_filename(name: str) -> str:
     return re.sub(r"\s+", "_", cleaned)
 
 
-def load_or_create_player_dict() -> dict[str, dict[str, str]]:
+def load_or_create_player_dict() -> dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if PLAYERS_DICT_PATH.exists():
         return json.loads(PLAYERS_DICT_PATH.read_text(encoding="utf-8"))
@@ -141,12 +162,26 @@ def load_or_create_player_dict() -> dict[str, dict[str, str]]:
 
 
 def resolve_player_name(
-    player_dict: dict[str, dict[str, str]], team_name: str, number: int | None
+    player_dict: dict[str, Any],
+    team_name: str,
+    number: int | None,
+    match_title: str | None = None,
 ) -> str:
     if number is None:
         return "Sin dorsal asignado"
+    num_key = str(number)
+    if match_title:
+        per_match = player_dict.get("por_partido", {})
+        if isinstance(per_match, dict):
+            match_map = per_match.get(match_title, {})
+            if isinstance(match_map, dict):
+                override = match_map.get(team_name, {})
+                if isinstance(override, dict) and num_key in override:
+                    return str(override[num_key])
     team_map = player_dict.get(team_name, {})
-    return team_map.get(str(number), "")
+    if isinstance(team_map, dict):
+        return str(team_map.get(num_key, ""))
+    return ""
 
 
 def read_database() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -203,7 +238,7 @@ def is_target_team(name: str | None) -> bool:
 
 def compute_player_rows(
     events: list[dict[str, Any]],
-    player_dict: dict[str, dict[str, str]],
+    player_dict: dict[str, Any],
     only_target: bool,
 ) -> list[dict[str, Any]]:
     grouped: dict[tuple[int, str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -263,7 +298,7 @@ def compute_player_rows(
             "partido": m["match_title"],
             "equipo": m["team_name"],
             "dorsal": m["player_key"],
-            "nombre": resolve_player_name(player_dict, m["team_name"], m["player_number"]),
+            "nombre": resolve_player_name(player_dict, m["team_name"], m["player_number"], m["match_title"]),
             "lanzamientos": total,
             "verificados": ver,
             "goles": goals,
@@ -562,7 +597,7 @@ def style_sheet(
 def build_offline_dashboard_html(
     match: dict[str, Any],
     match_events: list[dict[str, Any]],
-    player_dict: dict[str, dict[str, str]],
+    player_dict: dict[str, Any],
 ) -> str:
     shots = [e for e in match_events if is_shot(e)]
     compact = []
@@ -574,7 +609,7 @@ def build_offline_dashboard_html(
                 "seg": e["segment_number"] or 1,
                 "mmss": fmt_mmss(e["timestamp_start"]),
                 "p": e["player_number"],
-                "name": resolve_player_name(player_dict, e["team_name"] or "", e["player_number"]),
+                "name": resolve_player_name(player_dict, e["team_name"] or "", e["player_number"], match["title"]),
                 "out": e["outcome"] or "otro",
                 "z": e["goal_zone"],
                 "v": bool(e["verified_by_human"]),
@@ -823,7 +858,7 @@ def main() -> None:
                 "minuto": fmt_mmss(e["timestamp_start"]),
                 "equipo": e["team_name"] or "Sin equipo",
                 "dorsal": "S/N" if e["player_number"] is None else str(e["player_number"]),
-                "nombre": resolve_player_name(player_dict, e["team_name"] or "", e["player_number"]),
+                "nombre": resolve_player_name(player_dict, e["team_name"] or "", e["player_number"], e["match_title"]),
                 "categoria": e["event_category"],
                 "fase": e["phase"],
                 "origen": ORIG_LABELS.get(e["shot_origin"] or "", e["shot_origin"] or ""),
